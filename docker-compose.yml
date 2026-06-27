@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: circleforecast-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: circleforecast
+      POSTGRES_PASSWORD: circleforecast
+      POSTGRES_DB: circleforecast
+    ports:
+      - "5432:5432"
+    volumes:
+      - circleforecast_postgres_data:/var/lib/postgresql/data
+
+volumes:
+  circleforecast_postgres_data:

@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #071014;
+  --color-panel: #0d1a20;
+  --color-line: #20313a;
+  --color-mint: #28d8c1;
+  --color-gold: #f7c857;
+  --color-coral: #ff7f6e;
+  --shadow-glow: 0 0 50px rgba(40, 216, 193, 0.16);
+  --shadow-gold: 0 0 36px rgba(247, 200, 87, 0.18);
+}
+
+:root {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  background: #071014;
+}
+
+body {
+  min-height: 100%;
+  margin: 0;
+  background:
+    radial-gradient(circle at 20% 0%, rgba(40, 216, 193, 0.16), transparent 32rem),
+    radial-gradient(circle at 82% 12%, rgba(247, 200, 87, 0.12), transparent 28rem),
+    linear-gradient(180deg, #071014 0%, #09161b 48%, #071014 100%);
+  color: #f3fbf9;
+  font-family: Arial, Helvetica, sans-serif;
+  letter-spacing: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+input,
+textarea,
+select {
+  color-scheme: dark;
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .panel {
+    @apply rounded-lg border border-white/10 bg-white/[0.055] shadow-glow backdrop-blur;
+  }
+
+  .panel-soft {
+    @apply rounded-lg border border-white/10 bg-white/[0.035] backdrop-blur;
+  }
+
+  .btn-primary {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-mint px-5 py-3 text-sm font-bold text-ink shadow-glow transition hover:bg-[#67f4e4] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-secondary {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/8 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/12 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-danger {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-coral/40 bg-coral/15 px-5 py-3 text-sm font-bold text-coral transition hover:bg-coral/25;
+  }
+
+  .field {
+    @apply w-full rounded-lg border border-white/10 bg-ink/70 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-mint/70 focus:ring-2 focus:ring-mint/20;
+  }
+
+  .label {
+    @apply text-sm font-semibold text-slate-200;
+  }
+
+  .muted {
+    @apply text-sm leading-6 text-slate-400;
+  }
+
+  .stat {
+    @apply rounded-lg border border-white/10 bg-ink/50 p-4;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/8 px-2.5 py-1 text-xs font-bold text-slate-200;
+  }
+
+  .money {
+    @apply font-black text-gold;
+  }
+}

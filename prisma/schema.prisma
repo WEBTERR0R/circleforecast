@@ -1,0 +1,168 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RoomRole {
+  owner
+  admin
+  member
+}
+
+enum EventStatus {
+  draft
+  open
+  locked
+  resolved
+  cancelled
+}
+
+model User {
+  id              String       @id @default(cuid())
+  name            String
+  email           String       @unique
+  avatar          String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  ownedRooms      Room[]       @relation("RoomOwner")
+  roomMemberships RoomMember[]
+  createdEvents   Event[]      @relation("EventCreator")
+  predictions     Prediction[]
+}
+
+model Room {
+  id                String       @id @default(cuid())
+  name              String
+  slug              String       @unique
+  passwordHash      String
+  ownerId           String
+  inviteCode        String       @unique
+  jackpotBalance    Int          @default(0)
+  currentSeasonName String
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  owner             User         @relation("RoomOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  members           RoomMember[]
+  events            Event[]
+  seasons           Season[]
+
+  @@index([ownerId])
+}
+
+model RoomMember {
+  id                String              @id @default(cuid())
+  roomId            String
+  userId            String
+  role              RoomRole            @default(member)
+  balance           Int                 @default(1000)
+  predictionsCount  Int                 @default(0)
+  winsCount         Int                 @default(0)
+  lossesCount       Int                 @default(0)
+  accuracy          Float               @default(0)
+  currentWinStreak  Int                 @default(0)
+  bestWinStreak     Int                 @default(0)
+  totalEarned       Int                 @default(0)
+  totalLost         Int                 @default(0)
+  lastDailyBonusAt  DateTime?
+  joinedAt          DateTime            @default(now())
+  room              Room                @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user              User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  predictions       Prediction[]
+  achievements      MemberAchievement[]
+
+  @@unique([roomId, userId])
+  @@index([roomId])
+  @@index([userId])
+}
+
+model Event {
+  id                String        @id @default(cuid())
+  roomId            String
+  creatorId         String
+  title             String
+  description       String
+  status            EventStatus   @default(open)
+  options           Json
+  predictionDeadline DateTime
+  resolutionDate    DateTime
+  correctOption     String?
+  minStake          Int
+  maxStake          Int
+  totalPool         Int           @default(0)
+  winningPool       Int           @default(0)
+  losingPool        Int           @default(0)
+  useJackpot        Boolean       @default(false)
+  jackpotAmountUsed Int           @default(0)
+  rules             String?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  room              Room          @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  creator           User          @relation("EventCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  predictions       Prediction[]
+
+  @@index([roomId])
+  @@index([creatorId])
+  @@index([status])
+}
+
+model Prediction {
+  id           String     @id @default(cuid())
+  eventId      String
+  userId       String
+  roomMemberId String
+  selectedOption String
+  stake        Int
+  payout       Int        @default(0)
+  profit       Int        @default(0)
+  isWinner     Boolean?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  event        Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roomMember   RoomMember @relation(fields: [roomMemberId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, roomMemberId])
+  @@index([eventId])
+  @@index([roomMemberId])
+  @@index([userId])
+}
+
+model Achievement {
+  id          String              @id @default(cuid())
+  key         String              @unique
+  name        String
+  description String
+  icon        String
+  createdAt   DateTime           @default(now())
+  members     MemberAchievement[]
+}
+
+model MemberAchievement {
+  id            String      @id @default(cuid())
+  roomMemberId  String
+  achievementId String
+  unlockedAt    DateTime    @default(now())
+  roomMember     RoomMember  @relation(fields: [roomMemberId], references: [id], onDelete: Cascade)
+  achievement    Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+
+  @@unique([roomMemberId, achievementId])
+  @@index([roomMemberId])
+  @@index([achievementId])
+}
+
+model Season {
+  id        String   @id @default(cuid())
+  roomId    String
+  name      String
+  startsAt  DateTime @default(now())
+  endsAt    DateTime?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  @@index([roomId])
+}
